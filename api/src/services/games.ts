@@ -90,7 +90,12 @@ export class GameService {
   async update(game: GameRecord): Promise<GameRecord> {
     const updates = await this.#db
       .table("games")
-      .update({ name: game.name, started_at: game.started_at, finished_at: game.finished_at })
+      .update({
+        name: game.name,
+        started_at: game.started_at,
+        finished_at: game.finished_at,
+        updated_at: new Date().toISOString(),
+      })
       .where({ id: game.id })
       .limit(1)
       .returning("*");
