@@ -2,6 +2,7 @@ packages:
   - client
   - frontend
   - api
+  - api-rs
   - types
   - e2e
 

@@ -18,6 +18,18 @@ services:
       ports:
        - "3001:3001"
 
+    # Rust rewrite of the API (api-rs/), a drop-in replacement for `api` on the same volume.
+    # Not deployed: swap it with the `api` service above to try it.
+    # api-rs:
+    #   image: arousseau/killer-game-api-rs
+    #   build:
+    #     dockerfile: api-rs.Dockerfile
+    #     context: .
+    #   volumes:
+    #     - "$PWD/db:/app/api/db"
+    #   ports:
+    #    - "3001:3001"
+
     frontend:
       image: arousseau/killer-game-frontend
       build:
