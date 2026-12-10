@@ -17,6 +17,9 @@ pnpm e2e
 E2E_BASE_URL=https://the-killer.online pnpm e2e
 # or: pnpm e2e:prod
 
+# against the Rust API (api-rs/) instead of the Node one
+E2E_API_COMMAND="pnpm --filter @killer-game/api-rs dev" pnpm e2e
+
 # a single spec / project, or the interactive UI
 pnpm --filter @killer-game/e2e test tests/game-flow.spec.ts --project=desktop
 pnpm --filter @killer-game/e2e test:ui

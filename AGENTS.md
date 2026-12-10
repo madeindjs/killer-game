@@ -10,6 +10,7 @@ killer-game/
 │   ├── src/      # API routes, controllers, services
 │   │   └── mcp/  # Model Context Protocol integration (/mcp endpoint)
 │   └── db/       # SQLite database
+├── api-rs/       # Rust rewrite of the backend (Laravel for Rust), same HTTP contract
 ├── frontend/     # Next.js 19 frontend (React, TypeScript)
 │   └── src/      # Pages, components, hooks
 ├── client/       # Shared client utilities
@@ -62,6 +63,18 @@ Only use syntax that `node --experimental-strip-types` can erase without transfo
 
 Backend and client scripts should be invoked with `node --experimental-strip-types` instead of `tsx` or `ts-node`. Existing `.js` tests still run with `node --test`; once a test file is migrated to `.ts`, invoke it with `node --experimental-strip-types --test`.
 
+## Rust API (`api-rs/`)
+
+`api-rs/` reimplements the backend with [Laravel for Rust](https://docs.rs/laravel-rust/latest/laravel/) (`laravel-rust`, built on Axum). It runs side by side with the Node API and is not deployed.
+
+- Read the framework docs bundled with the crate (`~/.cargo/registry/src/*/laravel-rust-<version>/docs/`) before using a Laravel for Rust API; do not guess from Laravel PHP.
+- It serves the same routes, JSON shapes and status codes as `api/`. When you change an endpoint in one backend, change it in the other.
+- Both backends share the SQLite schema. The Rust baseline migration mirrors the Knex migrations: a schema change needs a Knex migration **and** a new Rust migration in `api-rs/database/migrations/`.
+- Run only one API per database file at a time (in-memory SSE subscribers and presence).
+- Commands: `pnpm dev:api-rs`, `pnpm test:api-rs` (`cargo test`), `cd api-rs && cargo clippy --all-targets && cargo fmt --check`.
+- Run the E2E suite against it with `E2E_API_COMMAND="pnpm --filter @killer-game/api-rs dev" pnpm e2e` (stop any running Node API first).
+- Version it in `api-rs/package.json` **and** `api-rs/Cargo.toml`.
+
 ## Package manager
 
 This repository uses **pnpm** (not npm). Workspaces are declared in `pnpm-workspace.yaml`, internal packages reference each other with `workspace:*`, and dependency overrides and the build-script allowlist (`allowBuilds`) also live in `pnpm-workspace.yaml`. Never commit a `package-lock.json`.
@@ -81,6 +94,7 @@ docker-compose up
 - `pnpm dev` - Development mode (frontend + API)
 - `cd api && pnpm exec knex migrate:latest` - Run all pending database migrations (the API also runs them on startup)
 - `cd api && pnpm test` - Run backend tests
+- `pnpm test:api-rs` - Run the Rust backend tests
 - `cd frontend && pnpm test` - Run frontend tests
 - `pnpm e2e` - Run the E2E suite against the local stack (started automatically if not running)
 - `E2E_BASE_URL=https://the-killer.online pnpm e2e` - Run the E2E suite against production (`@dev-only` tests are skipped)

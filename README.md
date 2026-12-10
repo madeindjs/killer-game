@@ -21,6 +21,18 @@ cd api
 pnpm exec knex migrate:latest
 ```
 
+### 🦀 Rust API (just for fun)
+
+[`api-rs/`](./api-rs) is a rewrite of the API with [Laravel for Rust](https://docs.rs/laravel-rust/latest/laravel/). It serves the same HTTP contract and shares the SQLite schema, so it can replace the Node API on port 3001:
+
+```sh
+pnpm dev:frontend & pnpm dev:api-rs   # instead of `pnpm dev`
+pnpm test:api-rs
+docker build . -f api-rs.Dockerfile -t killer-api-rs
+```
+
+See [`api-rs/README.md`](./api-rs/README.md) for details.
+
 ### 🐳 Docker
 
 Build and run your containers with ease:
