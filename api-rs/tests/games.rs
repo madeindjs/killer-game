@@ -255,7 +255,14 @@ async fn chain_ids(game: &Game) -> laravel::Result<Vec<String>> {
 async fn timestamps_use_the_knex_format(app: Application) {
     let response = app.post("/games").json(json!({ "name": "party" })).await;
 
-    let created_at = response.json()["data"]["created_at"].as_str().unwrap().to_owned();
-    assert_eq!(created_at.len(), "2026-12-10 09:30:00".len(), "{created_at}");
+    let created_at = response.json()["data"]["created_at"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        created_at.len(),
+        "2026-12-10 09:30:00".len(),
+        "{created_at}"
+    );
     assert_eq!(&created_at[10..11], " ");
 }

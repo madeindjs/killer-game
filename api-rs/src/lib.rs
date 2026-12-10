@@ -2,6 +2,7 @@ pub mod actions;
 mod app;
 pub mod config;
 pub mod http;
+pub mod mcp;
 
 pub mod models;
 pub mod routes;

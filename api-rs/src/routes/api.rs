@@ -1,3 +1,4 @@
+use laravel::http::Method;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
@@ -36,4 +37,10 @@ pub fn routes(route: &mut Router) {
     route.post("/stripe/webhook", stripe_webhooks::store);
 
     route.get("/stats", stats::show);
+
+    route.on(
+        &[Method::GET, Method::POST, Method::DELETE],
+        "/mcp",
+        crate::mcp::handle,
+    );
 }
