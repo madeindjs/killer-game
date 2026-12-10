@@ -1,0 +1,13 @@
+{
+  "name": "@killer-game/api-rs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Killer Game API rewritten in Rust with Laravel for Rust (laravel-rust)",
+  "scripts": {
+    "migrate": "APP_ENV=${APP_ENV:-local} DATABASE_URL=${DATABASE_URL:-sqlite://../api/db/dev.sqlite3?mode=rwc} cargo run -- migrate --force",
+    "dev": "pnpm run migrate && APP_ENV=${APP_ENV:-local} APP_DEBUG=true DATABASE_URL=${DATABASE_URL:-sqlite://../api/db/dev.sqlite3?mode=rwc} SERVER_HOST=0.0.0.0 SERVER_PORT=${SERVER_PORT:-3001} cargo run",
+    "build": "cargo build --release",
+    "test": "cargo test",
+    "lint": "cargo clippy --all-targets && cargo fmt --check"
+  }
+}

@@ -14,9 +14,48 @@ const STATEMENTS: &[&str] = &[
     "CREATE INDEX IF NOT EXISTS `payments_stripe_session_id_index` on `payments` (`stripe_session_id`)",
 ];
 
+/// The Knex migrations this schema stands for, recorded on a fresh database so the Node API's
+/// migrator sees them as run and doesn't try to create the tables again.
+const KNEX_MIGRATIONS: &[&str] = &[
+    "20230925210435_create_games.js",
+    "20240608152411_add_game_slug.js",
+    "20240611065903_migrate_game_actions.js",
+    "20240611072133_remove_game_actions.js",
+    "20260503200000_add_organizer_email_to_games.js",
+    "20260503210000_add_avatar_image_to_players.js",
+    "20260708192116_add_premium_to_games.ts",
+    "20260708192117_create_payments.ts",
+];
+
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
+    let built_by_knex = tx.schema().has_table("knex_migrations").await?;
+
     for statement in STATEMENTS {
         tx.query(*statement).statement().await?;
+    }
+
+    if !built_by_knex {
+        record_knex_migrations(tx).await?;
+    }
+
+    Ok(())
+}
+
+async fn record_knex_migrations(tx: &mut Transaction<'_>) -> laravel::Result<()> {
+    tx.query("CREATE TABLE `knex_migrations` (`id` integer not null primary key autoincrement, `name` varchar(255), `batch` integer, `migration_time` datetime)")
+        .statement()
+        .await?;
+    tx.query("CREATE TABLE `knex_migrations_lock` (`index` integer not null primary key autoincrement, `is_locked` integer)")
+        .statement()
+        .await?;
+    tx.query("INSERT INTO `knex_migrations_lock` (`is_locked`) VALUES (0)").statement().await?;
+
+    // Knex stores `new Date()`, which SQLite keeps as epoch milliseconds...
+    let now = laravel::now().timestamp().as_millisecond();
+    for &name in KNEX_MIGRATIONS {
+        laravel::db::query!(tx, "INSERT INTO `knex_migrations` (`name`, `batch`, `migration_time`) VALUES ({name}, 1, {now})")
+            .insert()
+            .await?;
     }
 
     Ok(())
