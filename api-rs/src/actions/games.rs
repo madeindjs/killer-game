@@ -39,7 +39,10 @@ pub async fn delete(game: Game) -> laravel::Result<()> {
     let deleted = game.clone();
 
     db::transaction(async |_| {
-        Player::query().filter(Player::game_id.eq(&game_id)).delete().await?;
+        Player::query()
+            .filter(Player::game_id.eq(&game_id))
+            .delete()
+            .await?;
         Game::query().filter(Game::id.eq(&game_id)).delete().await?;
 
         Ok(())

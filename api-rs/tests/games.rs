@@ -72,7 +72,10 @@ async fn the_admin_sees_the_whole_game_by_slug(app: Application) {
 
 #[laravel::test]
 async fn an_unknown_game_is_not_found(app: Application) {
-    app.get("/games/nope").await.assert_status(404).assert_see("game not found");
+    app.get("/games/nope")
+        .await
+        .assert_status(404)
+        .assert_see("game not found");
 }
 
 #[laravel::test]
@@ -80,7 +83,10 @@ async fn updating_a_game_requires_the_admin_token(app: Application) {
     let game = game("party").await;
     let url = format!("/games/{}", game.id);
 
-    app.put(&url).json(json!({ "name": "renamed" })).await.assert_status(400);
+    app.put(&url)
+        .json(json!({ "name": "renamed" }))
+        .await
+        .assert_status(400);
     app.put(&url)
         .header("authorization", "invalid-token")
         .json(json!({ "name": "renamed" }))
@@ -120,7 +126,10 @@ async fn the_admin_renames_a_game_by_slug(app: Application) -> laravel::Result<(
         .assert_ok()
         .assert_json_path("data.name", "renamed");
 
-    assert_eq!(Game::find_or_fail(game.id).await?.name.as_deref(), Some("renamed"));
+    assert_eq!(
+        Game::find_or_fail(game.id).await?.name.as_deref(),
+        Some("renamed")
+    );
 
     Ok(())
 }
@@ -135,7 +144,10 @@ async fn a_game_needs_two_players_to_start(app: Application) {
         .json(json!({ "name": "party", "started_at": "2026-06-29T12:00:00.000Z" }))
         .await
         .assert_status(403)
-        .assert_json_path("error.started_at", "game can't be started because there is no enough players");
+        .assert_json_path(
+            "error.started_at",
+            "game can't be started because there is no enough players",
+        );
 }
 
 #[laravel::test]
@@ -201,7 +213,11 @@ async fn deleting_a_game_requires_the_admin_token(app: Application) {
     let url = format!("/games/{}", game.id);
 
     app.delete(&url).await.assert_status(400);
-    app.delete(&url).header("authorization", "bad").await.assert_status(403).assert_see("token invalid");
+    app.delete(&url)
+        .header("authorization", "bad")
+        .await
+        .assert_status(403)
+        .assert_see("token invalid");
 }
 
 #[laravel::test]
@@ -216,7 +232,13 @@ async fn the_admin_deletes_a_game_and_its_players(app: Application) -> laravel::
         .assert_json(json!({ "status": "success" }));
 
     assert!(Game::find(game.id.clone()).await?.is_none());
-    assert_eq!(Player::query().filter(Player::game_id.eq(&game.id)).count().await?, 0);
+    assert_eq!(
+        Player::query()
+            .filter(Player::game_id.eq(&game.id))
+            .count()
+            .await?,
+        0
+    );
 
     Ok(())
 }

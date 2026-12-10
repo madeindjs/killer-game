@@ -11,7 +11,9 @@ async fn the_public_lists_players_without_their_secrets(app: Application) {
 
     let response = app.get(&format!("/games/{}/players", game.id)).await;
 
-    response.assert_ok().assert_json_path("data.0.name", "alice");
+    response
+        .assert_ok()
+        .assert_json_path("data.0.name", "alice");
     let alice = &response.json()["data"][0];
     assert!(alice.get("private_token").is_none());
     assert!(alice.get("action").is_none());
@@ -72,7 +74,9 @@ async fn nobody_joins_a_started_game(app: Application) {
 }
 
 #[laravel::test]
-async fn players_join_at_a_random_position_in_a_whole_chain(_app: Application) -> laravel::Result<()> {
+async fn players_join_at_a_random_position_in_a_whole_chain(
+    _app: Application,
+) -> laravel::Result<()> {
     let game = game("party").await;
     for name in ["a", "b", "c", "d", "e"] {
         player(&game, name).await;
@@ -139,8 +143,14 @@ async fn only_the_admin_removes_a_player(app: Application) -> laravel::Result<()
     let url = format!("/games/{}/players/{}", game.id, alice.id);
 
     app.delete(&url).await.assert_status(400);
-    app.delete(&url).header("authorization", &alice.private_token).await.assert_status(403);
-    app.delete(&url).header("authorization", token(&game)).await.assert_status(202);
+    app.delete(&url)
+        .header("authorization", &alice.private_token)
+        .await
+        .assert_status(403);
+    app.delete(&url)
+        .header("authorization", token(&game))
+        .await
+        .assert_status(202);
 
     assert!(Player::find(alice.id).await?.is_none());
 

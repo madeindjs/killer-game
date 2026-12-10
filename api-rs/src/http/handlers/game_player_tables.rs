@@ -2,7 +2,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::{Game, Player};
-use crate::support::{AuthToken, Reply, Rejection, success, text};
+use crate::support::{AuthToken, Rejection, Reply, success, text};
 
 #[laravel::query]
 pub struct TableOptions {
@@ -11,15 +11,25 @@ pub struct TableOptions {
 }
 
 /// Who targets whom, for the organizer: each shown player with the next shown player in the chain.
-pub async fn show(Params(id): Params<String>, token: AuthToken, Query(options): Query<TableOptions>) -> Reply {
+pub async fn show(
+    Params(id): Params<String>,
+    token: AuthToken,
+    Query(options): Query<TableOptions>,
+) -> Reply {
     let token = token.required()?;
 
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
     if !game.is_admin_token(Some(token)) {
-        return Err(Rejection::Answer((StatusCode::FORBIDDEN, Json(json!({}))).into_response()));
+        return Err(Rejection::Answer(
+            (StatusCode::FORBIDDEN, Json(json!({}))).into_response(),
+        ));
     }
 
-    let display_all = options.display_all_players.is_some_and(|value| !value.is_empty());
+    let display_all = options
+        .display_all_players
+        .is_some_and(|value| !value.is_empty());
     let players = Player::query()
         .filter(Player::game_id.eq(&game.id))
         .order_by(Player::name)
@@ -43,7 +53,10 @@ pub async fn show(Params(id): Params<String>, token: AuthToken, Query(options): 
 
 /// The shown player at the next position, skipping gaps and wrapping around the chain.
 fn next_shown<'a>(shown: &[&'a Player], position: i64) -> Option<&'a Player> {
-    let mut later: Vec<&&Player> = shown.iter().filter(|player| player.position > position).collect();
+    let mut later: Vec<&&Player> = shown
+        .iter()
+        .filter(|player| player.position > position)
+        .collect();
     later.sort_by_key(|player| player.position);
     if let Some(next) = later.first() {
         return Some(**next);

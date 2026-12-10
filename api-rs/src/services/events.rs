@@ -35,7 +35,9 @@ pub struct EventBus {
 
 impl Default for EventBus {
     fn default() -> Self {
-        Self { sender: broadcast::channel(1024).0 }
+        Self {
+            sender: broadcast::channel(1024).0,
+        }
     }
 }
 
@@ -59,7 +61,9 @@ impl EventBus {
 
 /// Emit an event on the application's bus.
 pub async fn emit(game_id: &str, event: GameEvent, payload: impl Serialize) -> laravel::Result<()> {
-    laravel::resolve::<EventBus>().await?.emit(game_id, event, payload);
+    laravel::resolve::<EventBus>()
+        .await?
+        .emit(game_id, event, payload);
 
     Ok(())
 }

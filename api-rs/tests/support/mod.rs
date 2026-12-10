@@ -41,11 +41,15 @@ pub async fn start(game: &Game) -> Game {
         .await
         .expect("start game");
 
-    Game::find_or_fail(game.id.clone()).await.expect("reload game")
+    Game::find_or_fail(game.id.clone())
+        .await
+        .expect("reload game")
 }
 
 pub async fn reload(player: &Player) -> Player {
-    Player::find_or_fail(player.id.clone()).await.expect("reload player")
+    Player::find_or_fail(player.id.clone())
+        .await
+        .expect("reload player")
 }
 
 pub fn token(game: &Game) -> String {

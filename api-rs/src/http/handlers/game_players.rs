@@ -6,7 +6,9 @@ use crate::models::{Game, Player};
 use crate::support::{AuthToken, Reply, body, empty, success, text};
 
 pub async fn index(Params(id): Params<String>, token: AuthToken) -> Reply {
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
 
     let players = Player::query()
         .filter(Player::game_id.eq(&game.id))
@@ -24,7 +26,9 @@ pub async fn index(Params(id): Params<String>, token: AuthToken) -> Reply {
 pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     let body = body(&request, &["name", "action"])?;
 
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
     if game.started_at.is_some() {
         return Err(text(400, "Cannot add player because game started"));
     }
@@ -42,11 +46,19 @@ pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     success(player)
 }
 
-pub async fn update(Params((game_id, player_id)): Params<(String, String)>, token: AuthToken, request: Request) -> Reply {
+pub async fn update(
+    Params((game_id, player_id)): Params<(String, String)>,
+    token: AuthToken,
+    request: Request,
+) -> Reply {
     let body = body(&request, &[])?;
 
-    let game = Game::find(game_id).await?.ok_or_else(|| text(404, "game not found"))?;
-    let mut player = Player::find(player_id).await?.ok_or_else(|| text(404, "player not found"))?;
+    let game = Game::find(game_id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
+    let mut player = Player::find(player_id)
+        .await?
+        .ok_or_else(|| text(404, "player not found"))?;
     if !player.is_own_token(token.as_deref()) && !game.is_admin_token(token.as_deref()) {
         return Err(text(403, "token invalid"));
     }
@@ -69,11 +81,18 @@ pub async fn update(Params((game_id, player_id)): Params<(String, String)>, toke
     success(player)
 }
 
-pub async fn destroy(Params((game_id, player_id)): Params<(String, String)>, token: AuthToken) -> Reply {
+pub async fn destroy(
+    Params((game_id, player_id)): Params<(String, String)>,
+    token: AuthToken,
+) -> Reply {
     let token = token.required()?;
 
-    let game = Game::find(game_id).await?.ok_or_else(|| text(404, "game not found"))?;
-    let player = Player::find(player_id).await?.ok_or_else(|| text(404, "player not found"))?;
+    let game = Game::find(game_id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
+    let player = Player::find(player_id)
+        .await?
+        .ok_or_else(|| text(404, "player not found"))?;
     // Only the organizer may remove players: the Node API never loaded the player's token here...
     if !game.is_admin_token(Some(token)) {
         return Err(text(403, "token invalid"));

@@ -18,7 +18,9 @@ pub async fn store(request: Request) -> Reply {
 }
 
 pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
 
     if !game.is_admin_token(token.as_deref()) {
         return success(game.sanitize());
@@ -31,7 +33,9 @@ pub async fn update(Params(id): Params<String>, token: AuthToken, request: Reque
     let token = token.required()?;
     let body = body(&request, &["name"])?;
 
-    let mut game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| error(404, "game not found"))?;
+    let mut game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| error(404, "game not found"))?;
     if !game.is_admin_token(Some(token)) {
         return Err(error(403, "token invalid"));
     }
@@ -44,7 +48,10 @@ pub async fn update(Params(id): Params<String>, token: AuthToken, request: Reque
     }
 
     if game.started_at.is_some() {
-        let players = Player::query().filter(Player::game_id.eq(&game.id)).count().await?;
+        let players = Player::query()
+            .filter(Player::game_id.eq(&game.id))
+            .count()
+            .await?;
         if players < 2 {
             return Err(error(
                 403,
@@ -70,7 +77,9 @@ pub async fn update(Params(id): Params<String>, token: AuthToken, request: Reque
 pub async fn destroy(Params(id): Params<String>, token: AuthToken) -> Reply {
     let token = token.required()?;
 
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
     if !game.is_admin_token(Some(token)) {
         return Err(text(403, "token invalid"));
     }

@@ -9,7 +9,9 @@ use crate::support::{AuthToken, Reply, success, text};
 pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
     let token = token.required()?;
 
-    let player = Player::find(id).await?.ok_or_else(|| text(404, "player not found"))?;
+    let player = Player::find(id)
+        .await?
+        .ok_or_else(|| text(404, "player not found"))?;
     if !player.is_own_token(Some(token)) {
         return Err(text(403, "You cannot access this endpoint"));
     }

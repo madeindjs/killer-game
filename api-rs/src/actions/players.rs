@@ -81,7 +81,12 @@ pub async fn delete(player: Player) -> laravel::Result<()> {
     let deleted = player.clone();
     player.delete().await?;
 
-    events::emit(&deleted.game_id, GameEvent::PlayerDeleted, deleted.sanitize()).await
+    events::emit(
+        &deleted.game_id,
+        GameEvent::PlayerDeleted,
+        deleted.sanitize(),
+    )
+    .await
 }
 
 /// Randomly reassign the whole chain (Fisher-Yates). Positions are private, so nothing is broadcast:
@@ -121,7 +126,9 @@ fn fisher_yates<T>(items: &mut [T]) {
 pub async fn current_target(player: &Player) -> laravel::Result<Option<Player>> {
     let alive_others = || {
         Player::query().filter(
-            Player::game_id.eq(&player.game_id) & Player::killed_at.is_null() & Player::id.ne(&player.id),
+            Player::game_id.eq(&player.game_id)
+                & Player::killed_at.is_null()
+                & Player::id.ne(&player.id),
         )
     };
 

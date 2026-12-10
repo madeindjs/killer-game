@@ -35,11 +35,19 @@ pub enum StripeError {
 }
 
 /// Create a one-shot Checkout session through Stripe's REST API.
-pub async fn create_checkout_session(request: CheckoutRequest<'_>) -> Result<CheckoutSession, StripeError> {
+pub async fn create_checkout_session(
+    request: CheckoutRequest<'_>,
+) -> Result<CheckoutSession, StripeError> {
     let app_config = laravel::config();
     let config = app_config.section::<Stripe>();
-    let secret_key = config.secret_key.as_deref().ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
-    let price_id = config.price_id.as_deref().ok_or(StripeError::NotConfigured("STRIPE_PRICE_ID"))?;
+    let secret_key = config
+        .secret_key
+        .as_deref()
+        .ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
+    let price_id = config
+        .price_id
+        .as_deref()
+        .ok_or(StripeError::NotConfigured("STRIPE_PRICE_ID"))?;
 
     let mut form = vec![
         ("mode", "payment"),
@@ -63,29 +71,48 @@ pub async fn create_checkout_session(request: CheckoutRequest<'_>) -> Result<Che
 
     if !response.successful() {
         let body: Value = response.json().unwrap_or_default();
-        let message = body["error"]["message"].as_str().unwrap_or("stripe error").to_owned();
+        let message = body["error"]["message"]
+            .as_str()
+            .unwrap_or("stripe error")
+            .to_owned();
         return Err(StripeError::Api(message));
     }
 
-    response.json().map_err(|error| StripeError::Api(error.to_string()))
+    response
+        .json()
+        .map_err(|error| StripeError::Api(error.to_string()))
 }
 
 /// Verify a `Stripe-Signature` header against the raw payload and return the parsed event.
 pub fn construct_event(payload: &[u8], signature: &str) -> Result<Value, StripeError> {
     let app_config = laravel::config();
     let config = app_config.section::<Stripe>();
-    config.secret_key.as_deref().ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
+    config
+        .secret_key
+        .as_deref()
+        .ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
     let secret = config
         .webhook_secret
         .as_deref()
         .ok_or(StripeError::NotConfigured("STRIPE_WEBHOOK_SECRET"))?;
 
-    verify_signature(payload, signature, secret, laravel::now().timestamp().as_second())?;
+    verify_signature(
+        payload,
+        signature,
+        secret,
+        laravel::now().timestamp().as_second(),
+    )?;
 
-    serde_json::from_slice(payload).map_err(|_| StripeError::InvalidSignature("Webhook payload is not valid JSON"))
+    serde_json::from_slice(payload)
+        .map_err(|_| StripeError::InvalidSignature("Webhook payload is not valid JSON"))
 }
 
-pub fn verify_signature(payload: &[u8], header: &str, secret: &str, now: i64) -> Result<(), StripeError> {
+pub fn verify_signature(
+    payload: &[u8],
+    header: &str,
+    secret: &str,
+    now: i64,
+) -> Result<(), StripeError> {
     let mut timestamp = None;
     let mut signatures = Vec::new();
     for part in header.split(',') {
@@ -96,20 +123,29 @@ pub fn verify_signature(payload: &[u8], header: &str, secret: &str, now: i64) ->
         }
     }
 
-    let timestamp = timestamp.ok_or(StripeError::InvalidSignature("Unable to extract timestamp and signatures from header"))?;
+    let timestamp = timestamp.ok_or(StripeError::InvalidSignature(
+        "Unable to extract timestamp and signatures from header",
+    ))?;
     if signatures.is_empty() {
-        return Err(StripeError::InvalidSignature("No signatures found with expected scheme"));
+        return Err(StripeError::InvalidSignature(
+            "No signatures found with expected scheme",
+        ));
     }
 
     let expected = sign(payload, timestamp, secret);
-    if !signatures.iter().any(|signature| constant_time_eq(signature.as_bytes(), expected.as_bytes())) {
+    if !signatures
+        .iter()
+        .any(|signature| constant_time_eq(signature.as_bytes(), expected.as_bytes()))
+    {
         return Err(StripeError::InvalidSignature(
             "No signatures found matching the expected signature for payload",
         ));
     }
 
     if (now - timestamp).abs() > TOLERANCE_SECONDS {
-        return Err(StripeError::InvalidSignature("Timestamp outside the tolerance zone"));
+        return Err(StripeError::InvalidSignature(
+            "Timestamp outside the tolerance zone",
+        ));
     }
 
     Ok(())
@@ -117,7 +153,8 @@ pub fn verify_signature(payload: &[u8], header: &str, secret: &str, now: i64) ->
 
 /// The `v1` signature Stripe computes: HMAC-SHA256 of `{timestamp}.{payload}`, hex encoded.
 pub fn sign(payload: &[u8], timestamp: i64, secret: &str) -> String {
-    let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC accepts any key length");
+    let mut mac =
+        Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC accepts any key length");
     mac.update(timestamp.to_string().as_bytes());
     mac.update(b".");
     mac.update(payload);
@@ -126,7 +163,12 @@ pub fn sign(payload: &[u8], timestamp: i64, secret: &str) -> String {
 }
 
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
-    left.len() == right.len() && left.iter().zip(right).fold(0, |diff, (a, b)| diff | (a ^ b)) == 0
+    left.len() == right.len()
+        && left
+            .iter()
+            .zip(right)
+            .fold(0, |diff, (a, b)| diff | (a ^ b))
+            == 0
 }
 
 #[cfg(test)]

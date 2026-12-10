@@ -28,7 +28,10 @@ async fn a_player_sees_their_own_secrets(app: Application) {
 
 #[laravel::test]
 async fn an_unknown_player_is_not_found(app: Application) {
-    app.get("/players/nope").await.assert_status(404).assert_see("player not found");
+    app.get("/players/nope")
+        .await
+        .assert_status(404)
+        .assert_see("player not found");
 }
 
 #[laravel::test]

@@ -10,7 +10,9 @@ use crate::support::{AuthToken, Reply, body, empty, error};
 pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     let body = body(&request, &["kill_token"])?;
 
-    let target = Player::find(id).await?.ok_or_else(|| error(404, "target not found"))?;
+    let target = Player::find(id)
+        .await?
+        .ok_or_else(|| error(404, "target not found"))?;
     if target.is_dead() {
         return Err(error(400, "the target is already dead"));
     }
@@ -36,7 +38,9 @@ pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
 pub async fn store_next(Params(id): Params<String>, token: AuthToken, request: Request) -> Reply {
     let body = body(&request, &["kill_token", "target_id"])?;
 
-    let killer = Player::find(id).await?.ok_or_else(|| error(404, "player not found"))?;
+    let killer = Player::find(id)
+        .await?
+        .ok_or_else(|| error(404, "player not found"))?;
     if !killer.is_own_token(token.as_deref()) {
         return Err(error(403, "You cannot access this endpoint"));
     }
@@ -44,8 +48,13 @@ pub async fn store_next(Params(id): Params<String>, token: AuthToken, request: R
         return Err(error(400, "Player cannot kill because he's dead"));
     }
 
-    let target_id = body["target_id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| empty(400))?;
-    let target = Player::find(target_id.to_owned()).await?.ok_or_else(|| error(400, "target not found"))?;
+    let target_id = body["target_id"]
+        .as_str()
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| empty(400))?;
+    let target = Player::find(target_id.to_owned())
+        .await?
+        .ok_or_else(|| error(400, "target not found"))?;
     if target.is_dead() {
         return Err(error(400, "the target is already dead"));
     }

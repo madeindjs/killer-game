@@ -19,14 +19,18 @@ pub fn slugify(name: &str) -> String {
             '€' => "euro".to_owned(),
             '₹' => "indian rupee".to_owned(),
             character if character.is_ascii() => character.to_string(),
-            character => deunicode::deunicode_char(character).unwrap_or("").to_owned(),
+            character => deunicode::deunicode_char(character)
+                .unwrap_or("")
+                .to_owned(),
         })
         .collect();
 
     let kept: String = transliterated
         .chars()
         .filter(|character| {
-            character.is_ascii_alphanumeric() || character.is_whitespace() || "$*_+~.()'\"!-:@".contains(*character)
+            character.is_ascii_alphanumeric()
+                || character.is_whitespace()
+                || "$*_+~.()'\"!-:@".contains(*character)
         })
         .collect();
 

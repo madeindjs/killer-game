@@ -1,5 +1,5 @@
-mod app;
 pub mod actions;
+mod app;
 pub mod config;
 pub mod http;
 

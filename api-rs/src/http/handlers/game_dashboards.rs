@@ -11,14 +11,19 @@ use crate::support::{AuthToken, Reply, success, text};
 pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
     let token = token.required()?;
 
-    let game = Game::find_by_id_or_slug(&id).await?.ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find_by_id_or_slug(&id)
+        .await?
+        .ok_or_else(|| text(404, "game not found"))?;
     let viewer = Player::first_where(Player::private_token.eq(token)).await?;
     let visibility = Visibility {
         everyone: game.finished_at.is_some() || game.is_admin_token(Some(token)),
         viewer_id: viewer.map(|viewer| viewer.id),
     };
 
-    let players = Player::query().filter(Player::game_id.eq(&game.id)).get().await?;
+    let players = Player::query()
+        .filter(Player::game_id.eq(&game.id))
+        .get()
+        .await?;
 
     let mut podium: Vec<(&Player, Vec<&Player>)> = players
         .iter()
@@ -35,12 +40,17 @@ pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
         })
         .collect();
 
-    let mut victims: Vec<&Player> = players.iter().filter(|player| player.killed_by.is_some()).collect();
+    let mut victims: Vec<&Player> = players
+        .iter()
+        .filter(|player| player.killed_by.is_some())
+        .collect();
     victims.sort_by(|a, b| b.killed_at.cmp(&a.killed_at));
     let events: Vec<Value> = victims
         .into_iter()
         .map(|target| {
-            let killer = players.iter().find(|player| Some(&player.id) == target.killed_by.as_ref());
+            let killer = players
+                .iter()
+                .find(|player| Some(&player.id) == target.killed_by.as_ref());
             json!({
                 "action": target.action,
                 "target": visibility.show(target),
@@ -65,7 +75,11 @@ impl Visibility {
                 *viewer == player.id || player.killed_by.as_ref() == Some(viewer)
             });
 
-        if known { json!(player) } else { player.anonymized_json() }
+        if known {
+            json!(player)
+        } else {
+            player.anonymized_json()
+        }
     }
 }
 

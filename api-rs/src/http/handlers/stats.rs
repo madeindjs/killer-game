@@ -1,4 +1,3 @@
-use laravel::prelude::*;
 use laravel::time::ToSpan;
 use serde_json::json;
 

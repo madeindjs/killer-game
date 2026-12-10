@@ -8,7 +8,9 @@ use support::{chain, game, player, start, token};
 async fn the_dashboard_requires_an_authorization_header(app: Application) {
     let game = game("party").await;
 
-    app.get(&format!("/games/{}/dashboard", game.id)).await.assert_status(400);
+    app.get(&format!("/games/{}/dashboard", game.id))
+        .await
+        .assert_status(400);
 }
 
 #[laravel::test]
@@ -24,8 +26,14 @@ async fn anyone_with_a_token_sees_the_dashboard(app: Application) {
         .await;
 
     response.assert_ok();
-    assert_eq!(response.json()["data"]["podium"].as_array().unwrap().len(), 3);
-    assert_eq!(response.json()["data"]["podium"][0]["player"]["name"], "hidden");
+    assert_eq!(
+        response.json()["data"]["podium"].as_array().unwrap().len(),
+        3
+    );
+    assert_eq!(
+        response.json()["data"]["podium"][0]["player"]["name"],
+        "hidden"
+    );
 }
 
 #[laravel::test]
