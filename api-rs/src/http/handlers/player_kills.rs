@@ -7,12 +7,11 @@ use crate::models::{Game, Player};
 use crate::support::{AuthToken, Reply, body, empty, error};
 
 /// A target confirms their own death with their kill token: the previous alive player killed them.
+#[utoipa::path(post, path = "/players/{id}/kill", tag = "Players", summary = "Kill Player", description = "A target confirms their death with their kill token.", params(("id" = String, Path, description = "Target player ID")), request_body(content = Object, description = "`{ kill_token }`"), responses((status = 200, description = "`{ success: true }`"), (status = 400, description = "bad kill token, already dead, or game finished")))]
 pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     let body = body(&request, &["kill_token"])?;
 
-    let target = Player::find(id)
-        .await?
-        .ok_or_else(|| error(404, "target not found"))?;
+    let target = Player::find(id).await?.ok_or_else(|| error(404, "target not found"))?;
     if target.is_dead() {
         return Err(error(400, "the target is already dead"));
     }
@@ -35,12 +34,11 @@ pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
 }
 
 /// A killer reports a kill with the kill token their target gave them.
+#[utoipa::path(post, path = "/players/{id}/kill-next", tag = "Players", summary = "Kill Next Player", description = "A killer reports a kill with their target kill token. Requires the killer token.", params(("id" = String, Path, description = "Killer player ID")), request_body(content = Object, description = "`{ kill_token, target_id }`"), responses((status = 200, description = "`{ success: true }`"), (status = 400, description = "bad kill token, already dead, or game finished")))]
 pub async fn store_next(Params(id): Params<String>, token: AuthToken, request: Request) -> Reply {
     let body = body(&request, &["kill_token", "target_id"])?;
 
-    let killer = Player::find(id)
-        .await?
-        .ok_or_else(|| error(404, "player not found"))?;
+    let killer = Player::find(id).await?.ok_or_else(|| error(404, "player not found"))?;
     if !killer.is_own_token(token.as_deref()) {
         return Err(error(403, "You cannot access this endpoint"));
     }

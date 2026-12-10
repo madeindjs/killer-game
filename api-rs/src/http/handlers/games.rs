@@ -7,6 +7,7 @@ use crate::models::{Game, Player};
 use crate::services::ntfy;
 use crate::support::{AuthToken, Reply, body, error, success, text};
 
+#[utoipa::path(post, path = "/games", tag = "Games", summary = "Create Game", description = "Create a new game. Returns the full record, including the private admin token.", request_body(content = Object, description = "`{ name, organizer_email? }`"), responses((status = 200, description = "`{ data: GameRecord }`"), (status = 400, description = "Invalid body")))]
 pub async fn store(request: Request) -> Reply {
     let body = body(&request, &["name"])?;
     let name = body["name"].as_str().unwrap_or_default();
@@ -17,6 +18,7 @@ pub async fn store(request: Request) -> Reply {
     success(game)
 }
 
+#[utoipa::path(get, path = "/games/{id}", tag = "Games", summary = "Get Game", description = "Get a game by ID or slug. The admin token (`Authorization` header) reveals private fields.", params(("id" = String, Path, description = "Game ID or slug")), responses((status = 200, description = "`{ data: GameRecord | GameRecordSanitized }`"), (status = 404, description = "game not found")))]
 pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
     let game = Game::find_by_id_or_slug(&id)
         .await?
@@ -29,6 +31,7 @@ pub async fn show(Params(id): Params<String>, token: AuthToken) -> Reply {
     success(game)
 }
 
+#[utoipa::path(put, path = "/games/{id}", tag = "Games", summary = "Update Game", description = "Rename or start a game (needs 2 players). Requires the admin token.", params(("id" = String, Path, description = "Game ID or slug")), request_body(content = Object, description = "`{ name, started_at?, shuffle? }`"), responses((status = 200, description = "`{ data: GameRecord }`"), (status = 403, description = "token invalid or not enough players"), (status = 404, description = "game not found")))]
 pub async fn update(Params(id): Params<String>, token: AuthToken, request: Request) -> Reply {
     let token = token.required()?;
     let body = body(&request, &["name"])?;
@@ -48,10 +51,7 @@ pub async fn update(Params(id): Params<String>, token: AuthToken, request: Reque
     }
 
     if game.started_at.is_some() {
-        let players = Player::query()
-            .filter(Player::game_id.eq(&game.id))
-            .count()
-            .await?;
+        let players = Player::query().filter(Player::game_id.eq(&game.id)).count().await?;
         if players < 2 {
             return Err(error(
                 403,
@@ -74,6 +74,7 @@ pub async fn update(Params(id): Params<String>, token: AuthToken, request: Reque
     success(game)
 }
 
+#[utoipa::path(delete, path = "/games/{id}", tag = "Games", summary = "Delete Game", description = "Delete a game and its players. Requires the admin token.", params(("id" = String, Path, description = "Game ID or slug")), responses((status = 200, description = "`{ status: \"success\" }`"), (status = 403, description = "token invalid")))]
 pub async fn destroy(Params(id): Params<String>, token: AuthToken) -> Reply {
     let token = token.required()?;
 

@@ -18,19 +18,11 @@ pub async fn notify(message: impl Into<String>) {
 }
 
 pub async fn game_started(game: &Game, players: usize) {
-    notify(format!(
-        "[GAME] started with {players} players - {}",
-        admin_url(game)
-    ))
-    .await;
+    notify(format!("[GAME] started with {players} players - {}", admin_url(game))).await;
 }
 
 pub async fn game_finished(game: &Game, players: usize) {
-    notify(format!(
-        "[GAME] finished with {players} players - {}",
-        admin_url(game)
-    ))
-    .await;
+    notify(format!("[GAME] finished with {players} players - {}", admin_url(game))).await;
 }
 
 /// Matches the Node API: the topic is `the-killer-online-v2_<env>` in `local` and `production`.

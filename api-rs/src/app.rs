@@ -40,11 +40,7 @@ pub fn configure() -> ApplicationBuilder {
                     return response;
                 }
 
-                (
-                    response.status(),
-                    Json(json!({ "error": error.to_string() })),
-                )
-                    .into_response()
+                (response.status(), Json(json!({ "error": error.to_string() }))).into_response()
             });
         })
 }

@@ -75,10 +75,7 @@ pub fn body(request: &Request, required: &[&str]) -> Result<Map<String, Value>, 
     };
 
     if let Some(missing) = required.iter().find(|field| !body.contains_key(**field)) {
-        return Err(error(
-            400,
-            format!("body must have required property '{missing}'"),
-        ));
+        return Err(error(400, format!("body must have required property '{missing}'")));
     }
 
     Ok(body)

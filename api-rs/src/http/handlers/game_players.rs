@@ -5,6 +5,7 @@ use crate::actions::players::{self, NewPlayer};
 use crate::models::{Game, Player};
 use crate::support::{AuthToken, Reply, body, empty, success, text};
 
+#[utoipa::path(get, path = "/games/{id}/players", tag = "Players", summary = "List Players", description = "Players of a game, by name. The admin token reveals private fields.", params(("id" = String, Path, description = "Game ID or slug")), responses((status = 200, description = "`{ data: PlayerRecord[] | PlayerRecordSanitized[] }`")))]
 pub async fn index(Params(id): Params<String>, token: AuthToken) -> Reply {
     let game = Game::find_by_id_or_slug(&id)
         .await?
@@ -23,6 +24,7 @@ pub async fn index(Params(id): Params<String>, token: AuthToken) -> Reply {
     success(players)
 }
 
+#[utoipa::path(post, path = "/games/{id}/players", tag = "Players", summary = "Join Game", description = "Add a player at a random position in the chain, before the game starts.", params(("id" = String, Path, description = "Game ID or slug")), request_body(content = Object, description = "`{ name, action, avatar? }`"), responses((status = 200, description = "`{ data: PlayerRecord }`"), (status = 400, description = "game already started")))]
 pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     let body = body(&request, &["name", "action"])?;
 
@@ -46,6 +48,7 @@ pub async fn store(Params(id): Params<String>, request: Request) -> Reply {
     success(player)
 }
 
+#[utoipa::path(put, path = "/games/{gameId}/players/{playerId}", tag = "Players", summary = "Update Player", description = "Update a player (moving them swaps positions). Requires the player or admin token.", params(("gameId" = String, Path, description = "Game ID"), ("playerId" = String, Path, description = "Player ID")), request_body(content = Object, description = "`{ name?, action?, avatar?, order? }`"), responses((status = 200, description = "`{ data: PlayerRecord }`"), (status = 403, description = "token invalid")))]
 pub async fn update(
     Params((game_id, player_id)): Params<(String, String)>,
     token: AuthToken,
@@ -53,9 +56,7 @@ pub async fn update(
 ) -> Reply {
     let body = body(&request, &[])?;
 
-    let game = Game::find(game_id)
-        .await?
-        .ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find(game_id).await?.ok_or_else(|| text(404, "game not found"))?;
     let mut player = Player::find(player_id)
         .await?
         .ok_or_else(|| text(404, "player not found"))?;
@@ -81,15 +82,11 @@ pub async fn update(
     success(player)
 }
 
-pub async fn destroy(
-    Params((game_id, player_id)): Params<(String, String)>,
-    token: AuthToken,
-) -> Reply {
+#[utoipa::path(delete, path = "/games/{gameId}/players/{playerId}", tag = "Players", summary = "Remove Player", description = "Remove a player. Requires the admin token.", params(("gameId" = String, Path, description = "Game ID"), ("playerId" = String, Path, description = "Player ID")), responses((status = 202, description = "Removed"), (status = 403, description = "token invalid")))]
+pub async fn destroy(Params((game_id, player_id)): Params<(String, String)>, token: AuthToken) -> Reply {
     let token = token.required()?;
 
-    let game = Game::find(game_id)
-        .await?
-        .ok_or_else(|| text(404, "game not found"))?;
+    let game = Game::find(game_id).await?.ok_or_else(|| text(404, "game not found"))?;
     let player = Player::find(player_id)
         .await?
         .ok_or_else(|| text(404, "player not found"))?;

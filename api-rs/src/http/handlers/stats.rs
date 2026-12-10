@@ -4,6 +4,7 @@ use serde_json::json;
 use crate::models::{Game, Player};
 use crate::support::{Reply, success};
 
+#[utoipa::path(get, path = "/stats", tag = "Stats", summary = "Application Stats", responses((status = 200, description = "`{ data: ApplicationStats }`")))]
 pub async fn show() -> Reply {
     // Kills are ISO strings, so they compare as text like the Node API did...
     let six_months_ago = laravel::now()

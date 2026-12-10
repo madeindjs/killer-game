@@ -13,15 +13,14 @@ use tower::ServiceExt;
 
 pub use tools::KillerGameMcp;
 
-static SERVICE: LazyLock<StreamableHttpService<KillerGameMcp, LocalSessionManager>> =
-    LazyLock::new(|| {
-        StreamableHttpService::new(
-            || Ok(KillerGameMcp::new()),
-            Arc::new(LocalSessionManager::default()),
-            // The API sits behind a proxy on its own domain, and clients authenticate per tool...
-            StreamableHttpServerConfig::default().disable_allowed_hosts(),
-        )
-    });
+static SERVICE: LazyLock<StreamableHttpService<KillerGameMcp, LocalSessionManager>> = LazyLock::new(|| {
+    StreamableHttpService::new(
+        || Ok(KillerGameMcp::new()),
+        Arc::new(LocalSessionManager::default()),
+        // The API sits behind a proxy on its own domain, and clients authenticate per tool...
+        StreamableHttpServerConfig::default().disable_allowed_hosts(),
+    )
+});
 
 /// Hand the request to the MCP transport. Its sessions run tools on their own tasks, so the
 /// request's Laravel context travels along for the tools to reach the database.

@@ -108,10 +108,7 @@ async fn a_player_deletes_their_avatar(app: Application) -> laravel::Result<()> 
         .await?;
     let url = format!("/players/{}/avatar-image", alice.id);
 
-    app.delete(&url)
-        .header("authorization", "bad")
-        .await
-        .assert_status(403);
+    app.delete(&url).header("authorization", "bad").await.assert_status(403);
     app.delete(&url)
         .header("authorization", &alice.private_token)
         .await

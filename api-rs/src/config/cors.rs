@@ -11,9 +11,7 @@ fn cors() -> Cors {
         origins: Allowed::Any,
         origin_patterns: Vec::new(),
         headers: Allowed::Any,
-        exposed_headers: vec![laravel::axum::http::HeaderName::from_static(
-            "mcp-session-id",
-        )],
+        exposed_headers: vec![laravel::axum::http::HeaderName::from_static("mcp-session-id")],
         max_age: Some(0.seconds().into()),
         credentials: false,
     }

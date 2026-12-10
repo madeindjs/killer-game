@@ -126,10 +126,7 @@ async fn the_admin_renames_a_game_by_slug(app: Application) -> laravel::Result<(
         .assert_ok()
         .assert_json_path("data.name", "renamed");
 
-    assert_eq!(
-        Game::find_or_fail(game.id).await?.name.as_deref(),
-        Some("renamed")
-    );
+    assert_eq!(Game::find_or_fail(game.id).await?.name.as_deref(), Some("renamed"));
 
     Ok(())
 }
@@ -232,13 +229,7 @@ async fn the_admin_deletes_a_game_and_its_players(app: Application) -> laravel::
         .assert_json(json!({ "status": "success" }));
 
     assert!(Game::find(game.id.clone()).await?.is_none());
-    assert_eq!(
-        Player::query()
-            .filter(Player::game_id.eq(&game.id))
-            .count()
-            .await?,
-        0
-    );
+    assert_eq!(Player::query().filter(Player::game_id.eq(&game.id)).count().await?, 0);
 
     Ok(())
 }
@@ -255,14 +246,7 @@ async fn chain_ids(game: &Game) -> laravel::Result<Vec<String>> {
 async fn timestamps_use_the_knex_format(app: Application) {
     let response = app.post("/games").json(json!({ "name": "party" })).await;
 
-    let created_at = response.json()["data"]["created_at"]
-        .as_str()
-        .unwrap()
-        .to_owned();
-    assert_eq!(
-        created_at.len(),
-        "2026-12-10 09:30:00".len(),
-        "{created_at}"
-    );
+    let created_at = response.json()["data"]["created_at"].as_str().unwrap().to_owned();
+    assert_eq!(created_at.len(), "2026-12-10 09:30:00".len(), "{created_at}");
     assert_eq!(&created_at[10..11], " ");
 }

@@ -1,3 +1,4 @@
+pub mod docs;
 pub mod game_dashboards;
 pub mod game_events;
 pub mod game_payments;

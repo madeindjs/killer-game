@@ -1,12 +1,11 @@
 use rand::seq::IndexedRandom;
 
 const ADJECTIVES: &[&str] = &[
-    "able", "adorable", "agile", "amused", "angry", "brave", "bright", "busy", "calm", "careful",
-    "clever", "cold", "cosmic", "crazy", "curious", "daring", "eager", "elegant", "fancy", "fast",
-    "fierce", "fluffy", "friendly", "funny", "gentle", "giant", "glad", "grumpy", "happy",
-    "hidden", "honest", "hungry", "icy", "jolly", "kind", "lazy", "lucky", "magic", "mighty",
-    "noisy", "polite", "proud", "quick", "quiet", "rapid", "sharp", "shy", "silent", "sleepy",
-    "sneaky", "swift", "tiny", "wild", "wise", "zany",
+    "able", "adorable", "agile", "amused", "angry", "brave", "bright", "busy", "calm", "careful", "clever", "cold",
+    "cosmic", "crazy", "curious", "daring", "eager", "elegant", "fancy", "fast", "fierce", "fluffy", "friendly",
+    "funny", "gentle", "giant", "glad", "grumpy", "happy", "hidden", "honest", "hungry", "icy", "jolly", "kind",
+    "lazy", "lucky", "magic", "mighty", "noisy", "polite", "proud", "quick", "quiet", "rapid", "sharp", "shy",
+    "silent", "sleepy", "sneaky", "swift", "tiny", "wild", "wise", "zany",
 ];
 
 const COLORS: &[&str] = &[

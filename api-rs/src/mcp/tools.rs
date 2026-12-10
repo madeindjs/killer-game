@@ -158,9 +158,7 @@ impl KillerGameMcp {
         .await
     }
 
-    #[tool(
-        description = "Rename a game or set its start timestamp. Requires the game private_token."
-    )]
+    #[tool(description = "Rename a game or set its start timestamp. Requires the game private_token.")]
     async fn update_game(
         &self,
         Extension(parts): Extension<Parts>,
@@ -227,9 +225,7 @@ impl KillerGameMcp {
         .await
     }
 
-    #[tool(
-        description = "List all players in a game. Requires the game private_token for full records."
-    )]
+    #[tool(description = "List all players in a game. Requires the game private_token for full records.")]
     async fn list_players(
         &self,
         Extension(parts): Extension<Parts>,
@@ -329,23 +325,15 @@ impl From<laravel::Error> for ToolError {
 }
 
 /// Run a tool inside the request's Laravel context, and answer with its JSON or its error.
-async fn run(
-    parts: &Parts,
-    failure: &str,
-    work: impl Future<Output = Result<Value, ToolError>>,
-) -> CallToolResult {
+async fn run(parts: &Parts, failure: &str, work: impl Future<Output = Result<Value, ToolError>>) -> CallToolResult {
     let Some(context) = parts.extensions.get::<Context>().cloned() else {
         return CallToolResult::error(vec![ContentBlock::text(failure)]);
     };
 
     match context.scope(work).await {
         Ok(value) => CallToolResult::success(vec![ContentBlock::text(value.to_string())]),
-        Err(ToolError::Message(message)) => {
-            CallToolResult::error(vec![ContentBlock::text(message)])
-        }
-        Err(ToolError::Invalid(message)) => {
-            CallToolResult::error(vec![ContentBlock::text(message)])
-        }
+        Err(ToolError::Message(message)) => CallToolResult::error(vec![ContentBlock::text(message)]),
+        Err(ToolError::Invalid(message)) => CallToolResult::error(vec![ContentBlock::text(message)]),
         Err(ToolError::Failed(error)) => {
             tracing::error!(%error, "MCP tool failed");
             CallToolResult::error(vec![ContentBlock::text(failure)])
@@ -374,10 +362,7 @@ async fn player_admin(player_id: &str, token: &str) -> Result<Player, ToolError>
 }
 
 async fn count_players(game: &Game) -> Result<u64, ToolError> {
-    Ok(Player::query()
-        .filter(Player::game_id.eq(&game.id))
-        .count()
-        .await? as u64)
+    Ok(Player::query().filter(Player::game_id.eq(&game.id)).count().await? as u64)
 }
 
 fn non_empty(value: &str, field: &str) -> Result<(), ToolError> {

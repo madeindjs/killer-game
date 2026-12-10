@@ -12,9 +12,7 @@ fn stripe_session() -> serde_json::Value {
 }
 
 fn without_price() -> Application {
-    app::testing::configure()
-        .with_env("STRIPE_PRICE_ID", "")
-        .create()
+    app::testing::configure().with_env("STRIPE_PRICE_ID", "").create()
 }
 
 #[laravel::test]
@@ -57,11 +55,7 @@ async fn the_admin_opens_a_checkout(app: Application) -> laravel::Result<()> {
         let data = request.data();
         data["line_items[0][price]"] == "price_test_fake"
             && data["success_url"] == "https://example.com/ok"
-            && data["cancel_url"]
-                == format!(
-                    "https://the-killer.online/games/{}?checkout=cancel",
-                    game.id
-                )
+            && data["cancel_url"] == format!("https://the-killer.online/games/{}?checkout=cancel", game.id)
             && data["customer_email"] == "orga@example.com"
             && data["metadata[game_id]"] == game.id.as_str()
     });
@@ -171,10 +165,7 @@ async fn a_completed_checkout_makes_the_game_premium(app: Application) -> larave
 
     assert!(Game::find_or_fail(game.id.clone()).await?.premium);
     let payment = Payment::find_or_fail("pay_1".to_owned()).await?;
-    assert_eq!(
-        (payment.status.as_str(), payment.amount_cents),
-        ("completed", 999)
-    );
+    assert_eq!((payment.status.as_str(), payment.amount_cents), ("completed", 999));
 
     Ok(())
 }

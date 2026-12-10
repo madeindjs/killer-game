@@ -26,14 +26,8 @@ async fn anyone_with_a_token_sees_the_dashboard(app: Application) {
         .await;
 
     response.assert_ok();
-    assert_eq!(
-        response.json()["data"]["podium"].as_array().unwrap().len(),
-        3
-    );
-    assert_eq!(
-        response.json()["data"]["podium"][0]["player"]["name"],
-        "hidden"
-    );
+    assert_eq!(response.json()["data"]["podium"].as_array().unwrap().len(), 3);
+    assert_eq!(response.json()["data"]["podium"][0]["player"]["name"], "hidden");
 }
 
 #[laravel::test]

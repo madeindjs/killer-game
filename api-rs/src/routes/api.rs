@@ -2,8 +2,8 @@ use laravel::http::Method;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    game_dashboards, game_events, game_payments, game_player_tables, game_players, games,
-    player_avatars, player_kills, player_statuses, players, stats, stripe_webhooks,
+    docs, game_dashboards, game_events, game_payments, game_player_tables, game_players, games, player_avatars,
+    player_kills, player_statuses, players, stats, stripe_webhooks,
 };
 
 pub fn routes(route: &mut Router) {
@@ -19,10 +19,7 @@ pub fn routes(route: &mut Router) {
     route.post("/games/{id}/players", game_players::store);
     route.get("/games/{id}/players/table", game_player_tables::show);
     route.put("/games/{game_id}/players/{player_id}", game_players::update);
-    route.delete(
-        "/games/{game_id}/players/{player_id}",
-        game_players::destroy,
-    );
+    route.delete("/games/{game_id}/players/{player_id}", game_players::destroy);
 
     route.get("/players/{id}", players::show);
     route.get("/players/{id}/status", player_statuses::show);
@@ -38,9 +35,8 @@ pub fn routes(route: &mut Router) {
 
     route.get("/stats", stats::show);
 
-    route.on(
-        &[Method::GET, Method::POST, Method::DELETE],
-        "/mcp",
-        crate::mcp::handle,
-    );
+    route.get("/docs", docs::show);
+    route.get("/docs/json", docs::json);
+
+    route.on(&[Method::GET, Method::POST, Method::DELETE], "/mcp", crate::mcp::handle);
 }

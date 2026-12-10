@@ -28,14 +28,8 @@ async fn initialize(app: &Application) -> String {
         .header("accept", ACCEPT)
         .await;
     response.assert_ok();
-    assert_eq!(
-        message(&response.text())["result"]["serverInfo"]["name"],
-        "killer-game"
-    );
-    let session = response
-        .header("mcp-session-id")
-        .expect("a session id")
-        .to_owned();
+    assert_eq!(message(&response.text())["result"]["serverInfo"]["name"], "killer-game");
+    let session = response.header("mcp-session-id").expect("a session id").to_owned();
 
     app.post("/mcp")
         .header("mcp-session-id", &session)
@@ -178,12 +172,7 @@ async fn a_game_needs_two_players_to_start(app: Application) {
     .await;
 
     assert_eq!(result["isError"], true);
-    assert!(
-        content(&result)
-            .as_str()
-            .unwrap()
-            .contains("not enough players")
-    );
+    assert!(content(&result).as_str().unwrap().contains("not enough players"));
 }
 
 #[laravel::test]
