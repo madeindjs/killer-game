@@ -1,4 +1,5 @@
 pub mod game_dashboards;
+pub mod game_events;
 pub mod game_payments;
 pub mod game_player_tables;
 pub mod game_players;

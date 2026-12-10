@@ -42,7 +42,7 @@ pub async fn store(Params(id): Params<String>, token: AuthToken, request: Reques
 pub async fn show(Params(id): Params<String>) -> Reply {
     let payment = Payment::query()
         .filter(Payment::game_id.eq(&id))
-        .order_by(Payment::created_at.desc())
+        .order_by(Payment::created.desc())
         .first()
         .await?
         .ok_or_else(|| error(404, "no payment found for this game"))?;

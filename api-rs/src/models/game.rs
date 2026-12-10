@@ -2,8 +2,6 @@ use laravel::model::model;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::support::KnexTime;
-
 #[model]
 pub struct Game {
     pub id: String,
@@ -11,10 +9,15 @@ pub struct Game {
     pub started_at: Option<String>,
     pub finished_at: Option<String>,
     pub private_token: Option<String>,
+    /// Left to the `CURRENT_TIMESTAMP` default and never touched again, like Knex did...
     #[default]
-    pub created_at: KnexTime,
+    #[column("created_at")]
+    #[serde(rename = "created_at")]
+    pub created: String,
     #[default]
-    pub updated_at: KnexTime,
+    #[column("updated_at")]
+    #[serde(rename = "updated_at")]
+    pub updated: String,
     pub slug: Option<String>,
     pub organizer_email: Option<String>,
     #[default]

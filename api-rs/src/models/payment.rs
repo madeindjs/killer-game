@@ -1,7 +1,5 @@
 use laravel::model::model;
 
-use crate::support::KnexTime;
-
 #[model]
 pub struct Payment {
     pub id: String,
@@ -11,10 +9,15 @@ pub struct Payment {
     pub amount_cents: i64,
     #[default]
     pub status: String,
+    /// Left to the `CURRENT_TIMESTAMP` default and never touched again, like Knex did...
     #[default]
-    pub created_at: KnexTime,
+    #[column("created_at")]
+    #[serde(rename = "created_at")]
+    pub created: String,
     #[default]
-    pub updated_at: KnexTime,
+    #[column("updated_at")]
+    #[serde(rename = "updated_at")]
+    pub updated: String,
 }
 
 impl Payment {

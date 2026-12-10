@@ -2,8 +2,6 @@ use laravel::model::model;
 use serde::{Serialize, Serializer};
 use serde_json::{Value, json};
 
-use crate::support::KnexTime;
-
 #[model]
 pub struct Player {
     pub id: String,
@@ -18,10 +16,15 @@ pub struct Player {
     pub game_id: String,
     /// The react-nice-avatar configuration, stored as JSON text like the Node API does...
     pub avatar: Option<String>,
+    /// Left to the `CURRENT_TIMESTAMP` default and never touched again, like Knex did...
     #[default]
-    pub created_at: KnexTime,
+    #[column("created_at")]
+    #[serde(rename = "created_at")]
+    pub created: String,
     #[default]
-    pub updated_at: KnexTime,
+    #[column("updated_at")]
+    #[serde(rename = "updated_at")]
+    pub updated: String,
     pub action: Option<String>,
     #[serde(serialize_with = "has_image")]
     pub avatar_image: Option<Vec<u8>>,
