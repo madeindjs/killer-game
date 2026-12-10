@@ -5,6 +5,9 @@ use crate::models::{Game, Player};
 use crate::services::events::{self, GameEvent};
 use crate::support::{new_id, random_name, slugify};
 
+/// SQLite allows a single writer: a transaction that read before another connection wrote retries...
+const TRANSACTION_ATTEMPTS: u32 = 5;
+
 pub async fn create(name: &str, organizer_email: Option<&str>) -> laravel::Result<Game> {
     let game = create!(Game {
         id: new_id(),
@@ -38,7 +41,7 @@ pub async fn delete(game: Game) -> laravel::Result<()> {
     let game_id = game.id.clone();
     let deleted = game.clone();
 
-    db::transaction(async |_| {
+    db::transaction_with_attempts(TRANSACTION_ATTEMPTS, async |_| {
         Player::query().filter(Player::game_id.eq(&game_id)).delete().await?;
         Game::query().filter(Game::id.eq(&game_id)).delete().await?;
 

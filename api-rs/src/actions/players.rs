@@ -7,6 +7,9 @@ use crate::models::{Game, Player};
 use crate::services::events::{self, GameEvent};
 use crate::support::{new_id, new_kill_token};
 
+/// SQLite allows a single writer: a transaction that read before another connection wrote retries...
+const TRANSACTION_ATTEMPTS: u32 = 5;
+
 pub struct NewPlayer<'a> {
     pub name: &'a str,
     pub action: &'a str,
@@ -16,7 +19,7 @@ pub struct NewPlayer<'a> {
 /// Add a player at a random position in the chain, so nobody can guess their target from
 /// the order people joined in.
 pub async fn create(game: &Game, player: NewPlayer<'_>) -> laravel::Result<Player> {
-    let player = db::transaction(async |_| {
+    let player = db::transaction_with_attempts(TRANSACTION_ATTEMPTS, async |_| {
         let order = reserve_random_order(&game.id).await?;
 
         create!(Player {
@@ -87,7 +90,7 @@ pub async fn delete(player: Player) -> laravel::Result<()> {
 /// Randomly reassign the whole chain (Fisher-Yates). Positions are private, so nothing is broadcast:
 /// admins refetch the player list.
 pub async fn shuffle(game_id: &str) -> laravel::Result<()> {
-    db::transaction(async |_| {
+    db::transaction_with_attempts(TRANSACTION_ATTEMPTS, async |_| {
         let mut ids = Player::query()
             .filter(Player::game_id.eq(game_id))
             .order_by(Player::position)
