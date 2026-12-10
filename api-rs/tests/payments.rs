@@ -41,7 +41,7 @@ async fn the_admin_opens_a_checkout(app: Application) -> laravel::Result<()> {
     let http = client::fake().with("api.stripe.com/v1/checkout/sessions", stripe_session());
     let game = app::actions::games::create("party", Some("orga@example.com")).await?;
 
-    app.post(&format!("/games/{}/payments/checkout", game.id))
+    app.post(format!("/games/{}/payments/checkout", game.id))
         .header("authorization", token(&game))
         .json(json!({ "success_url": "https://example.com/ok" }))
         .await
@@ -77,7 +77,7 @@ async fn a_premium_game_cannot_check_out_again(app: Application) -> laravel::Res
         .premium(true)
         .await?;
 
-    app.post(&format!("/games/{}/payments/checkout", game.id))
+    app.post(format!("/games/{}/payments/checkout", game.id))
         .header("authorization", token(&game))
         .await
         .assert_status(400)
@@ -91,7 +91,7 @@ async fn checking_out_fails_without_a_price(app: Application) {
     let _http = client::fake();
     let game = game("party").await;
 
-    app.post(&format!("/games/{}/payments/checkout", game.id))
+    app.post(format!("/games/{}/payments/checkout", game.id))
         .header("authorization", token(&game))
         .await
         .assert_status(500)

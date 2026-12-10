@@ -9,7 +9,7 @@ async fn the_public_lists_players_without_their_secrets(app: Application) {
     let game = game("party").await;
     player(&game, "alice").await;
 
-    let response = app.get(&format!("/games/{}/players", game.id)).await;
+    let response = app.get(format!("/games/{}/players", game.id)).await;
 
     response.assert_ok().assert_json_path("data.0.name", "alice");
     let alice = &response.json()["data"][0];
@@ -23,7 +23,7 @@ async fn the_admin_lists_players_with_their_secrets(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.get(&format!("/games/{}/players", game.id))
+    app.get(format!("/games/{}/players", game.id))
         .header("authorization", token(&game))
         .await
         .assert_ok()
@@ -36,7 +36,7 @@ async fn anyone_joins_a_game(app: Application) -> laravel::Result<()> {
     let game = game("party").await;
 
     let response = app
-        .post(&format!("/games/{}/players", game.id))
+        .post(format!("/games/{}/players", game.id))
         .json(json!({ "name": "alice", "action": "make them sing", "avatar": { "foo": "bar" } }))
         .await;
 
@@ -54,7 +54,7 @@ async fn anyone_joins_a_game(app: Application) -> laravel::Result<()> {
 async fn joining_requires_a_name_and_an_action(app: Application) {
     let game = game("party").await;
 
-    app.post(&format!("/games/{}/players", game.id))
+    app.post(format!("/games/{}/players", game.id))
         .json(json!({ "name": "alice" }))
         .await
         .assert_status(400);
@@ -64,7 +64,7 @@ async fn joining_requires_a_name_and_an_action(app: Application) {
 async fn nobody_joins_a_started_game(app: Application) {
     let game = start(&game("party").await).await;
 
-    app.post(&format!("/games/{}/players", game.id))
+    app.post(format!("/games/{}/players", game.id))
         .json(json!({ "name": "alice", "action": "sing" }))
         .await
         .assert_status(400)
@@ -93,7 +93,7 @@ async fn a_player_renames_themselves(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.put(&format!("/games/{}/players/{}", game.id, alice.id))
+    app.put(format!("/games/{}/players/{}", game.id, alice.id))
         .header("authorization", &alice.private_token)
         .json(json!({ "name": "renamed", "avatar": null }))
         .await
@@ -108,7 +108,7 @@ async fn updating_a_player_requires_a_token(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.put(&format!("/games/{}/players/{}", game.id, alice.id))
+    app.put(format!("/games/{}/players/{}", game.id, alice.id))
         .header("authorization", "bad")
         .json(json!({ "name": "renamed" }))
         .await
@@ -122,7 +122,7 @@ async fn moving_a_player_swaps_positions(app: Application) {
     let bob = player(&game, "bob").await;
     chain(&[&alice, &bob]).await;
 
-    app.put(&format!("/games/{}/players/{}", game.id, bob.id))
+    app.put(format!("/games/{}/players/{}", game.id, bob.id))
         .header("authorization", token(&game))
         .json(json!({ "order": 0, "avatar": { "a": 1 } }))
         .await
@@ -157,7 +157,7 @@ async fn only_the_admin_removes_a_player(app: Application) -> laravel::Result<()
 async fn the_table_needs_the_admin_token(app: Application) {
     let game = game("party").await;
 
-    app.get(&format!("/games/{}/players/table", game.id))
+    app.get(format!("/games/{}/players/table", game.id))
         .header("authorization", "bad")
         .await
         .assert_status(403);
@@ -170,7 +170,7 @@ async fn the_table_shows_who_targets_whom(app: Application) {
     let bob = player(&game, "player 2").await;
     chain(&[&alice, &bob]).await;
 
-    app.get(&format!("/games/{}/players/table", game.id))
+    app.get(format!("/games/{}/players/table", game.id))
         .header("authorization", token(&game))
         .await
         .assert_ok()
@@ -191,7 +191,7 @@ async fn the_table_skips_gaps_in_the_chain(app: Application) -> laravel::Result<
     first.delete().await?;
 
     let response = app
-        .get(&format!("/games/{}/players/table", game.id))
+        .get(format!("/games/{}/players/table", game.id))
         .header("authorization", token(&game))
         .await;
 

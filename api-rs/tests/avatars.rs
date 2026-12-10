@@ -37,7 +37,7 @@ async fn a_player_uploads_their_avatar(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.post(&format!("/players/{}/avatar-image", alice.id))
+    app.post(format!("/players/{}/avatar-image", alice.id))
         .header("authorization", &alice.private_token)
         .attach("image", Attachment::fake_image("me.png", 640, 480))
         .await
@@ -54,7 +54,7 @@ async fn the_organizer_uploads_an_avatar(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.post(&format!("/players/{}/avatar-image", alice.id))
+    app.post(format!("/players/{}/avatar-image", alice.id))
         .header("authorization", token(&game))
         .attach("image", Attachment::fake_image("me.png", 64, 64))
         .await
@@ -66,7 +66,7 @@ async fn only_images_are_accepted(app: Application) {
     let game = game("party").await;
     let alice = player(&game, "alice").await;
 
-    app.post(&format!("/players/{}/avatar-image", alice.id))
+    app.post(format!("/players/{}/avatar-image", alice.id))
         .header("authorization", &alice.private_token)
         .attach("image", Attachment::fake("report.pdf", 6_000))
         .await

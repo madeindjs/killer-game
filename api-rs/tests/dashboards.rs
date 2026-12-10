@@ -8,7 +8,7 @@ use support::{chain, game, player, start, token};
 async fn the_dashboard_requires_an_authorization_header(app: Application) {
     let game = game("party").await;
 
-    app.get(&format!("/games/{}/dashboard", game.id))
+    app.get(format!("/games/{}/dashboard", game.id))
         .await
         .assert_status(400);
 }
@@ -21,7 +21,7 @@ async fn anyone_with_a_token_sees_the_dashboard(app: Application) {
     }
 
     let response = app
-        .get(&format!("/games/{}/dashboard", game.id))
+        .get(format!("/games/{}/dashboard", game.id))
         .header("authorization", "not-a-token")
         .await;
 
@@ -45,7 +45,7 @@ async fn the_podium_ranks_players_by_kills(app: Application) -> laravel::Result<
         .await?;
 
     let response = app
-        .get(&format!("/games/{}/dashboard", game.id))
+        .get(format!("/games/{}/dashboard", game.id))
         .header("authorization", token(&game))
         .await;
 
@@ -74,7 +74,7 @@ async fn a_player_sees_themselves_and_their_victims(app: Application) -> laravel
         .await?;
 
     let response = app
-        .get(&format!("/games/{}/dashboard", game.id))
+        .get(format!("/games/{}/dashboard", game.id))
         .header("authorization", &second.private_token)
         .await;
 

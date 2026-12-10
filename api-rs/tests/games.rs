@@ -53,7 +53,7 @@ async fn a_taken_slug_gets_a_random_one(app: Application) {
 async fn the_public_sees_a_game_without_its_token(app: Application) {
     let game = game("party").await;
 
-    let response = app.get(&format!("/games/{}", game.id)).await;
+    let response = app.get(format!("/games/{}", game.id)).await;
 
     response.assert_ok().assert_json_path("data.name", "party");
     assert!(response.json()["data"].get("private_token").is_none());
@@ -99,7 +99,7 @@ async fn updating_a_game_requires_the_admin_token(app: Application) {
 async fn updating_a_game_requires_a_name(app: Application) {
     let game = game("party").await;
 
-    app.put(&format!("/games/{}", game.id))
+    app.put(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .json(json!({}))
         .await
@@ -136,7 +136,7 @@ async fn a_game_needs_two_players_to_start(app: Application) {
     let game = game("party").await;
     player(&game, "alice").await;
 
-    app.put(&format!("/games/{}", game.id))
+    app.put(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .json(json!({ "name": "party", "started_at": "2026-06-29T12:00:00.000Z" }))
         .await
@@ -153,7 +153,7 @@ async fn a_game_starts_with_two_players(app: Application) {
     player(&game, "alice").await;
     player(&game, "bob").await;
 
-    app.put(&format!("/games/{}", game.id))
+    app.put(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .json(json!({ "name": "party", "started_at": "2026-06-29T12:00:00.000Z" }))
         .await
@@ -170,7 +170,7 @@ async fn starting_without_shuffle_keeps_the_chain(app: Application) -> laravel::
     }
     let before = chain_ids(&game).await?;
 
-    app.put(&format!("/games/{}", game.id))
+    app.put(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .json(json!({ "name": "party", "started_at": "2026-06-29T12:00:00.000Z" }))
         .await
@@ -188,7 +188,7 @@ async fn starting_with_shuffle_keeps_a_valid_chain(app: Application) -> laravel:
         player(&game, name).await;
     }
 
-    app.put(&format!("/games/{}", game.id))
+    app.put(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .json(json!({ "name": "party", "started_at": "2026-06-29T12:00:00.000Z", "shuffle": true }))
         .await
@@ -222,7 +222,7 @@ async fn the_admin_deletes_a_game_and_its_players(app: Application) -> laravel::
     let game = game("party").await;
     player(&game, "alice").await;
 
-    app.delete(&format!("/games/{}", game.id))
+    app.delete(format!("/games/{}", game.id))
         .header("authorization", token(&game))
         .await
         .assert_ok()

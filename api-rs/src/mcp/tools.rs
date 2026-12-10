@@ -3,7 +3,6 @@ use std::future::Future;
 use laravel::axum::http::request::Parts;
 use laravel::context::Context;
 use rmcp::handler::server::common::Extension;
-use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock};
 use rmcp::{schemars, tool, tool_handler, tool_router};
@@ -17,16 +16,8 @@ use crate::support::iso_now;
 
 const NOT_ENOUGH_PLAYERS: &str = "game can't be started because there are not enough players";
 
-#[derive(Clone)]
-pub struct KillerGameMcp {
-    tool_router: ToolRouter<Self>,
-}
-
-impl Default for KillerGameMcp {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+#[derive(Clone, Default)]
+pub struct KillerGameMcp;
 
 #[derive(Deserialize, schemars::JsonSchema)]
 pub struct CreateGame {
@@ -116,12 +107,6 @@ pub struct PlayerAdmin {
 
 #[tool_router]
 impl KillerGameMcp {
-    pub fn new() -> Self {
-        Self {
-            tool_router: Self::tool_router(),
-        }
-    }
-
     #[tool(
         description = "Create a new Killer party game. Returns the full game record including the private admin token."
     )]

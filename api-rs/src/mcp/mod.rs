@@ -15,7 +15,7 @@ pub use tools::KillerGameMcp;
 
 static SERVICE: LazyLock<StreamableHttpService<KillerGameMcp, LocalSessionManager>> = LazyLock::new(|| {
     StreamableHttpService::new(
-        || Ok(KillerGameMcp::new()),
+        || Ok(KillerGameMcp),
         Arc::new(LocalSessionManager::default()),
         // The API sits behind a proxy on its own domain, and clients authenticate per tool...
         StreamableHttpServerConfig::default().disable_allowed_hosts(),
