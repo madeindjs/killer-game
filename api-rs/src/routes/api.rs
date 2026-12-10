@@ -1,10 +1,21 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::games;
+use crate::http::handlers::{game_player_tables, game_players, games, player_kills, player_statuses, players};
 
 pub fn routes(route: &mut Router) {
     route.post("/games", games::store);
     route.get("/games/{id}", games::show);
     route.put("/games/{id}", games::update);
     route.delete("/games/{id}", games::destroy);
+
+    route.get("/games/{id}/players", game_players::index);
+    route.post("/games/{id}/players", game_players::store);
+    route.get("/games/{id}/players/table", game_player_tables::show);
+    route.put("/games/{game_id}/players/{player_id}", game_players::update);
+    route.delete("/games/{game_id}/players/{player_id}", game_players::destroy);
+
+    route.get("/players/{id}", players::show);
+    route.get("/players/{id}/status", player_statuses::show);
+    route.post("/players/{id}/kill", player_kills::store);
+    route.post("/players/{id}/kill-next", player_kills::store_next);
 }
