@@ -14,6 +14,9 @@ pub fn configure() -> ApplicationBuilder {
             ("CACHE_STORE", "memory"),
             ("QUEUE_CONNECTION", "sync"),
             ("SESSION_DRIVER", "memory"),
+            ("STRIPE_SECRET_KEY", "sk_test_fake"),
+            ("STRIPE_PRICE_ID", "price_test_fake"),
+            ("STRIPE_WEBHOOK_SECRET", "whsec_test_fake"),
         ])
         .refresh_database()
 }

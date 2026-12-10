@@ -1,8 +1,8 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    game_dashboards, game_player_tables, game_players, games, player_avatars, player_kills,
-    player_statuses, players, stats,
+    game_dashboards, game_payments, game_player_tables, game_players, games, player_avatars,
+    player_kills, player_statuses, players, stats, stripe_webhooks,
 };
 
 pub fn routes(route: &mut Router) {
@@ -29,6 +29,10 @@ pub fn routes(route: &mut Router) {
     route.get("/players/{id}/avatar-image", player_avatars::show);
     route.post("/players/{id}/avatar-image", player_avatars::store);
     route.delete("/players/{id}/avatar-image", player_avatars::destroy);
+
+    route.post("/games/{id}/payments/checkout", game_payments::store);
+    route.get("/games/{id}/payments/latest", game_payments::show);
+    route.post("/stripe/webhook", stripe_webhooks::store);
 
     route.get("/stats", stats::show);
 }

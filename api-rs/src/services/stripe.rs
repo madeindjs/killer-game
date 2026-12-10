@@ -40,14 +40,10 @@ pub async fn create_checkout_session(
 ) -> Result<CheckoutSession, StripeError> {
     let app_config = laravel::config();
     let config = app_config.section::<Stripe>();
-    let secret_key = config
-        .secret_key
-        .as_deref()
-        .ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
-    let price_id = config
-        .price_id
-        .as_deref()
-        .ok_or(StripeError::NotConfigured("STRIPE_PRICE_ID"))?;
+    let secret_key =
+        configured(&config.secret_key).ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
+    let price_id =
+        configured(&config.price_id).ok_or(StripeError::NotConfigured("STRIPE_PRICE_ID"))?;
 
     let mut form = vec![
         ("mode", "payment"),
@@ -87,13 +83,8 @@ pub async fn create_checkout_session(
 pub fn construct_event(payload: &[u8], signature: &str) -> Result<Value, StripeError> {
     let app_config = laravel::config();
     let config = app_config.section::<Stripe>();
-    config
-        .secret_key
-        .as_deref()
-        .ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
-    let secret = config
-        .webhook_secret
-        .as_deref()
+    configured(&config.secret_key).ok_or(StripeError::NotConfigured("STRIPE_SECRET_KEY"))?;
+    let secret = configured(&config.webhook_secret)
         .ok_or(StripeError::NotConfigured("STRIPE_WEBHOOK_SECRET"))?;
 
     verify_signature(
@@ -160,6 +151,10 @@ pub fn sign(payload: &[u8], timestamp: i64, secret: &str) -> String {
     mac.update(payload);
 
     hex::encode(mac.finalize().into_bytes())
+}
+
+fn configured(value: &Option<String>) -> Option<&str> {
+    value.as_deref().filter(|value| !value.is_empty())
 }
 
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
